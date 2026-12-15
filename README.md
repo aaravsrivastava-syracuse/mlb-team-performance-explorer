@@ -11,9 +11,9 @@ monthly results help explain a team's season record?**
 
 ## Features
 
-- Gets MLB regular season schedules with `requests` and saves the raw JSON in a cache.
+- Gets MLB regular season schedules with requests and saves the raw JSON in a cache.
 - Keeps the completed games and checks the dates, team names, and scores.
-- Uses `pandas.concat` to turn each game into one row for each team's point of view.
+- Uses pandas.concat to turn each game into one row for each team's point of view.
 - Calculates wins, losses, win percentage, run differential, scoring averages, home
   and away records, and close-game records.
 - Saves processed CSV files so the dashboard does not need to call the API every time.
@@ -24,7 +24,7 @@ monthly results help explain a team's season record?**
 
 The project uses the public JSON feed behind MLB.com:
 
-- MLB Stats API schedule endpoint: `https://statsapi.mlb.com/api/v1/schedule`
+- MLB Stats API schedule endpoint: https://statsapi.mlb.com/api/v1/schedule
 - Community documentation:
   [MLB-StatsAPI schedule function](https://github.com/toddrob99/MLB-StatsAPI/wiki/Function%3A-schedule/46b528359237cacb4e5eedf7e5626df54becdf33)
 
@@ -35,66 +35,56 @@ does not have the fields the project expects.
 
 ## Project structure
 
-```text
-app.py                         Streamlit dashboard
-run_pipeline.py                Command-line pipeline entry point
-mlb_project/
-  config.py                    Paths, seasons, and API URL
-  extract.py                   HTTP request, validation, and JSON cache
-  transform.py                 Game cleaning, reshape, and season summary
-  analysis.py                  Monthly, location, and recent-game tables
-  charts.py                    Plotly chart builders
-data/
-  cache/                       Raw API JSON (ignored by Git)
-  processed/                   Reusable processed CSV outputs
-tests/                         Hand-checkable unit and integration tests
-DEVELOPMENT_NOTES.md           How the project evolved and known limitations
-VIDEO_GUIDE.md                 Talking-point checklist for both required videos
-```
+- app.py — Streamlit dashboard
+- run_pipeline.py — Command-line pipeline entry point
+- mlb_project — Main Python package
+- config.py — Paths, seasons, and API URL
+- extract.py — HTTP request, validation, and JSON cache
+- transform.py — Game cleaning, reshaping, and season summary
+- analysis.py — Monthly, location, and recent-game tables
+- charts.py — Plotly chart builders
+- data/cache — Raw API JSON ignored by Git
+- data/processed — Reusable processed CSV outputs
+- tests — Hand-checkable unit and integration tests
+- DEVELOPMENT_NOTES.md — How the project evolved and known limitations
+- VIDEO_GUIDE.md — Talking-point checklist for both required videos
 
 ## Install and run
 
 Python 3.11 or newer is recommended.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
+First run: python -m venv .venv
+
+Then run: .\.venv\Scripts\Activate.ps1
+
+Install everything with: python -m pip install -r requirements.txt
 
 Build or rebuild the processed 2025 season files:
 
-```powershell
-python run_pipeline.py --season 2025
-```
+Run: python run_pipeline.py --season 2025
 
-Use `--refresh` to ignore the saved raw response and download the season again:
+Use --refresh to ignore the saved raw response and download the season again:
 
-```powershell
-python run_pipeline.py --season 2025 --refresh
-```
+Run: python run_pipeline.py --season 2025 --refresh
 
 Start the dashboard:
 
-```powershell
-streamlit run app.py
-```
+Run: streamlit run app.py
 
 Run the automated tests and style check:
 
-```powershell
-python -m pytest -q
-python -m ruff check .
-```
+Run the tests with: python -m pytest -q
+
+Run the style check with: python -m ruff check .
 
 ## How the pipeline works
 
-1. **Extract:** `fetch_schedule()` sends the GET request, checks the response, makes
+1. **Extract:** fetch_schedule() sends the GET request, checks the response, makes
    sure the JSON has the expected structure, and saves a cache for that season.
-2. **Transform:** `schedule_to_games()` keeps final games and cleans the nested team and
-   score data. `team_game_rows()` uses `concat` so each game can be looked at from both
-   teams' perspectives. `team_summary()` uses `groupby` to calculate the season totals.
-3. **Load:** `run_pipeline()` saves three processed CSV files. The dashboard can load
+2. **Transform:** schedule_to_games() keeps final games and cleans the nested team and
+   score data. team_game_rows() uses concat so each game can be looked at from both
+   teams' perspectives. team_summary() uses groupby to calculate the season totals.
+3. **Load:** run_pipeline() saves three processed CSV files. The dashboard can load
    these files instead of downloading everything again on each Streamlit rerun.
 4. **Visualize:** Streamlit provides the season and team choices, while Plotly is used
    for the interactive charts and hover information.
@@ -117,9 +107,9 @@ I used OpenAI Codex a lot for coding help during this project. It helped me deci
 to organize the folders, make first versions of many of the functions and tests, build
 parts of the Streamlit dashboard, and figure out errors when the code did not run. The
 AI output was not always correct though. One chart used
-`DataFrame.melt(..., value_name="games")` even though the table already had a column
-named `games`, so pandas stopped the dashboard with an error. The column had to be
-changed to `count`, and then the dashboard and all of the tests were run again. Codex
+DataFrame.melt(..., value_name="games") even though the table already had a column
+named games, so pandas stopped the dashboard with an error. The column had to be
+changed to count, and then the dashboard and all of the tests were run again. Codex
 also helped with the README and the testing process, but I still need to review the
 project and make sure I can explain how the API request, pandas transformations, saved
 CSV files, tests, and dashboard work before I present it.
