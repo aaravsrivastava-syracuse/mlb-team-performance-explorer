@@ -80,4 +80,3 @@ file.
   ballpark differences.
 - Improvement order: harden API validation, add opponent/player context, add multiple
   seasons, then improve storage and interface features.
-

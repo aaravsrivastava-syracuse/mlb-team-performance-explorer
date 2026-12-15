@@ -45,4 +45,3 @@ Git has no unintended changes.
    seasons of pitch-level data. Move processed data to Parquet or a database fourth.
 5. **Usability:** the dashboard could add team logos, downloadable filtered tables,
    and more accessible color choices after the data limitations are addressed.
-
