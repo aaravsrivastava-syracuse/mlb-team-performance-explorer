@@ -1,0 +1,7 @@
+pandas>=2.2
+plotly>=6.0
+pytest>=8.0
+requests>=2.31
+ruff>=0.9
+streamlit>=1.45
+
