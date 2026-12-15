@@ -45,18 +45,65 @@ file.
 
 ### 1:00–4:30 — Three meaningful code sections
 
-1. `fetch_schedule()` in `extract.py`
-   - Parameterized API request, timeout, HTTP error handling, validation, and cache.
-   - Connect this to the APIs unit and reproducibility.
-2. `team_game_rows()` and `team_summary()` in `transform.py`
-   - Nested JSON becomes a DataFrame.
-   - Home and away frames are renamed and combined with `concat`.
-   - `groupby` and named aggregations calculate records and scoring.
-   - Explain why `concat` is appropriate instead of `merge` here.
-3. `app.py` plus a function from `charts.py`
-   - Streamlit widgets select a season or team.
-   - Cached data avoids repeated API calls on reruns.
-   - Plotly provides interactive hover information and multiple chart types.
+#### Part 1 — API extraction and caching (about 60 seconds)
+
+Show `fetch_schedule()` in `extract.py`.
+
+- **What it does:** The function takes a season, checks for saved JSON, and either
+  reads the cache or sends a GET request to the MLB Stats API. The request includes
+  the sport, season, regular-season game type, and linescore information.
+- **Why it was made this way:** The cache stops the program from downloading the same
+  season on every run. The timeout, `raise_for_status()`, and response validation make
+  failed or unexpected API responses easier to identify.
+- **Course concepts:** API requests, HTTP GET parameters, JSON, error handling,
+  caching, and reproducibility.
+
+Explain in your own words: "This function extracts the MLB data. It checks whether the
+season has already been saved before calling the API again. I used a timeout and HTTP
+error handling so the program does not silently continue when the request fails. The
+cache also makes the pipeline faster and more reproducible."
+
+#### Part 2 — Pandas transformation and concat (about 90 seconds)
+
+Show `team_game_rows()` and `team_summary()` in `transform.py`. Point out the creation
+of the home and away DataFrames and the `pd.concat()` line.
+
+- **What it does:** The function changes one row per game into two rows per game, with
+  one row from each team's perspective. It renames the home and away fields into the
+  same columns, including team, opponent, runs for, and runs against. `team_summary()`
+  then calculates records and scoring statistics.
+- **Why it was made this way:** Team-level analysis is much easier when every team has
+  its own row for every game. `concat` stacks two tables containing the same type of
+  rows. A `merge` would combine columns by matching a shared key, which is not what is
+  needed here.
+- **Course concepts:** pandas DataFrames, cleaning and renaming, `concat` versus
+  `merge`, reshaping, calculated Boolean columns, `groupby`, and named aggregations.
+
+Explain in your own words: "The API starts with one row for each game, but I needed to
+analyze each team separately. I created a home table and an away table, renamed their
+columns so they matched, and stacked them with concat. I used concat instead of merge
+because I wanted to add rows instead of joining extra columns. The groupby summary can
+then calculate wins, losses, run differential, and home or away records."
+
+#### Part 3 — Streamlit caching and Plotly (about 75 seconds)
+
+Show `app.py`, including `@st.cache_data`, a selectbox, the tabs, and a
+`st.plotly_chart()` call. Then show `run_differential_chart()` or `monthly_chart()` in
+`charts.py`.
+
+- **What it does:** Streamlit creates the page, metrics, season and team selections,
+  and tabs. Plotly creates the interactive charts and hover information.
+- **Why it was made this way:** `st.cache_data` keeps Streamlit from loading the same
+  processed files again after every widget change. Keeping charts in `charts.py` keeps
+  the interface shorter and separates the display from the data pipeline.
+- **Course concepts:** Streamlit widgets and reruns, Streamlit caching, modules,
+  separation of responsibilities, Plotly visualizations, and interactive hover data.
+
+Explain in your own words: "This is the user interface for the project. The widgets
+allow someone to choose a season or team, and the tabs organize the different parts of
+the analysis. Streamlit reruns the page when a widget changes, so I used cache data to
+avoid loading everything again. Plotly was useful because a user can hover over the
+charts and see the actual team statistics."
 
 ### 4:30–5:15 — Evolution
 
